@@ -1,0 +1,22 @@
+{
+  "name": "Banco de ideas",
+  "short_name": "Ideas",
+  "description": "Ideas de contenido para YouTube e Instagram, canal personal y coach.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#0b6e6e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Idea YouTube · Personal", "short_name": "YT Personal", "url": "./?nuevo=personal-youtube", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Idea YouTube · Coach", "short_name": "YT Coach", "url": "./?nuevo=coach-youtube", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Idea Instagram · Personal", "short_name": "IG Personal", "url": "./?nuevo=personal-instagram", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Idea Instagram · Coach", "short_name": "IG Coach", "url": "./?nuevo=coach-instagram", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
