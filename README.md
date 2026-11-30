@@ -19,12 +19,21 @@ Funciona en el celular y en el PC, se instala como app y sincroniza entre dispos
 3. **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*. (iPhone no muestra los accesos directos del icono.)
 4. **PC (Chrome o Edge):** icono de instalar en la barra de direcciones.
 
+## Secciones
+
+- **Contenido**: ideas de YouTube e Instagram para los canales Personal, Coach y Erre Complete.
+- **★ Prioridad**: tu lista ordenada. Añade una idea con la estrella ★ o deslizándola a la derecha en el celular.
+  Reordena arrastrando el icono ⠿ (o con las flechas ↑ ↓ del teclado). Desliza a la izquierda para quitarla.
+- **Otros**: notas e ideas que no son de contenido, con casilla de "hecha".
+
 ## Atajos de teclado (PC)
 
 | Tecla | Acción |
 |---|---|
 | `N` | Nueva idea |
 | `1` `2` `3` `4` | Nueva idea Personal·YouTube / Coach·YouTube / Personal·Instagram / Coach·Instagram |
+| `5` `6` | Nueva idea Erre Complete·YouTube / Erre Complete·Instagram |
+| `C` `P` `O` | Ir a Contenido / Prioridad / Otros |
 | `/` | Buscar |
 | `B` | Lista o tablero |
 | `Ctrl` + `S` | Guardar ahora (en el editor) |

@@ -9,14 +9,80 @@
   "background_color": "#eef1f4",
   "theme_color": "#0b6e6e",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Idea YouTube · Personal", "short_name": "YT Personal", "url": "./?nuevo=personal-youtube", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Idea YouTube · Coach", "short_name": "YT Coach", "url": "./?nuevo=coach-youtube", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Idea Instagram · Personal", "short_name": "IG Personal", "url": "./?nuevo=personal-instagram", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Idea Instagram · Coach", "short_name": "IG Coach", "url": "./?nuevo=coach-instagram", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Idea Erre Complete",
+      "short_name": "Erre Complete",
+      "url": "./?nuevo=erre",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Idea Personal",
+      "short_name": "Personal",
+      "url": "./?nuevo=personal",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Idea Coach",
+      "short_name": "Coach",
+      "url": "./?nuevo=coach",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ver Prioridad",
+      "short_name": "Prioridad",
+      "url": "./?ver=prioridad",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Nota en Otros",
+      "short_name": "Otros",
+      "url": "./?nuevo=otro",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

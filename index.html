@@ -31,6 +31,8 @@
   --personal-bg: #fbebd3;
   --coach: #1a4fc4;
   --coach-bg: #e1eafc;
+  --erre: #a3246b;
+  --erre-bg: #fbe2ef;
   --danger: #b42318;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
@@ -40,14 +42,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0e151b; --surface: #161f27; --ink: #e6edf2; --muted: #93a4b3; --line: #26333e;
     --accent: #3fb5ae; --accent-ink: #06201f; --accent-soft: #14383a;
-    --personal: #f3b86b; --personal-bg: #3a2a12; --coach: #8fb0ff; --coach-bg: #17284d;
+    --personal: #f3b86b; --personal-bg: #3a2a12; --coach: #8fb0ff; --coach-bg: #17284d; --erre: #f29bc8; --erre-bg: #3b1a2c;
     --danger: #ff8a7d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e151b; --surface: #161f27; --ink: #e6edf2; --muted: #93a4b3; --line: #26333e;
   --accent: #3fb5ae; --accent-ink: #06201f; --accent-soft: #14383a;
-  --personal: #f3b86b; --personal-bg: #3a2a12; --coach: #8fb0ff; --coach-bg: #17284d;
+  --personal: #f3b86b; --personal-bg: #3a2a12; --coach: #8fb0ff; --coach-bg: #17284d; --erre: #f29bc8; --erre-bg: #3b1a2c;
   --danger: #ff8a7d; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -172,6 +174,54 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 14px; }
 body { padding-bottom: env(safe-area-inset-bottom); }
 .wrap { padding-top: max(16px, env(safe-area-inset-top)); }
+
+/* Pestañas, prioridad, otros */
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 8px 6px; border-radius: 9px; font-weight: 600; color: var(--muted); min-height: 44px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.tabs .n { font-weight: 500; font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
+.tag.erre { background: var(--erre-bg); color: var(--erre); border-color: transparent; }
+.card { touch-action: pan-y; transition: transform .18s ease; position: relative; }
+.card.swiping { transition: none; }
+.ct { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.starbtn { border: 0; background: transparent; font-size: 20px; line-height: 1; width: 36px; height: 36px; border-radius: 8px; color: var(--line); flex: none; margin: -6px -6px 0 0; }
+.starbtn:hover { color: var(--muted); }
+.starbtn[aria-pressed="true"] { color: #e0a100; }
+.swipe { position: relative; border-radius: 12px; }
+.swipe-bg { position: absolute; inset: 0; border-radius: 12px; display: flex; align-items: center; padding: 0 18px; font-weight: 600; color: var(--accent-ink); background: var(--accent); opacity: 0; }
+.swipe-bg[data-dir="r"], .swipe-bg[data-dir="l"] { opacity: 1; }
+.swipe-bg[data-dir="l"] { background: var(--muted); color: var(--bg); justify-content: flex-end; }
+.swipe-bg .sl, .swipe-bg .sr { display: none; }
+.swipe-bg[data-dir="r"] .sl { display: block; }
+.swipe-bg[data-dir="l"] .sr { display: block; }
+.prio, .otros { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.prow { flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; user-select: none; -webkit-user-select: none; }
+.prow .pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.rank { font: 700 18px var(--font-display); color: var(--accent); width: 26px; text-align: center; font-variant-numeric: tabular-nums; flex: none; }
+.grip { border: 0; background: transparent; width: 36px; height: 44px; font-size: 22px; color: var(--muted); cursor: grab; touch-action: none; flex: none; border-radius: 8px; }
+.grip:active { cursor: grabbing; }
+.swipe.dragging { z-index: 5; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .25)); }
+.swipe.dragging .card { border-color: var(--accent); transition: none; }
+.ocard { flex-direction: row; align-items: flex-start; gap: 12px; cursor: pointer; }
+.ocard input[type="checkbox"], .checkrow input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.ocard input[type="checkbox"] { margin-top: 2px; }
+.ocard .ob { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ocard.done .t { text-decoration: line-through; color: var(--muted); }
+.ocard .snip { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.checkrow { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+
+@media (max-width: 600px) {
+  .tabs button { white-space: nowrap; font-size: 14px; padding: 8px 4px; gap: 4px; }
+  .quick { padding: 10px; gap: 8px; }
+  .quick-opts { gap: 8px; }
+  .seg button { padding: 8px 10px; font-size: 14px; }
+  .seg.sm button { padding: 6px 10px; font-size: 13px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; gap: 8px; }
+  .filters > * { flex: none; }
+  .filters input[type="search"] { width: 150px; min-width: 150px; flex: none; }
+  .wrap { gap: 12px; }
+}
 </style>
 </head>
 <body>
@@ -182,7 +232,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <div class="sub" id="sub">Conectando…</div>
     </div>
     <div class="top-actions">
-      <div class="viewtoggle" role="group" aria-label="Vista">
+      <div class="viewtoggle" id="vToggle" role="group" aria-label="Vista">
         <button type="button" id="vList" aria-pressed="true">Lista</button>
         <button type="button" id="vBoard" aria-pressed="false">Tablero</button>
       </div>
@@ -190,6 +240,12 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <button type="button" class="btn sm" id="logout">Salir</button>
     </div>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" data-tab="contenido" aria-selected="true">Contenido <span class="n" id="nContenido"></span></button>
+    <button type="button" role="tab" data-tab="prioridad" aria-selected="false">★ Prioridad <span class="n" id="nPrioridad"></span></button>
+    <button type="button" role="tab" data-tab="otros" aria-selected="false">Otros <span class="n" id="nOtros"></span></button>
+  </nav>
 
   <div class="notice" id="offlineNote" hidden>Sin conexión. Lo que captures arriba se guarda en este dispositivo y se sube solo cuando vuelva internet.</div>
 
@@ -204,6 +260,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <div class="seg" role="group" aria-label="Canal" id="qCanal">
         <button type="button" data-v="personal" aria-pressed="true">Personal</button>
         <button type="button" data-v="coach" aria-pressed="false">Coach</button>
+        <button type="button" data-v="erre" aria-pressed="false">Erre Complete</button>
       </div>
       <div class="seg" role="group" aria-label="Plataforma" id="qPlat">
         <button type="button" data-v="youtube" aria-pressed="true">YouTube</button>
@@ -219,6 +276,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <button type="button" data-v="" aria-pressed="true">Todos</button>
       <button type="button" data-v="personal" aria-pressed="false">Personal</button>
       <button type="button" data-v="coach" aria-pressed="false">Coach</button>
+        <button type="button" data-v="erre" aria-pressed="false">Erre Complete</button>
     </div>
     <div class="seg sm" role="group" aria-label="Filtrar plataforma" id="fPlat">
       <button type="button" data-v="" aria-pressed="true">Todas</button>
@@ -231,6 +289,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <main>
     <div class="list" id="list"></div>
     <div class="board" id="board"></div>
+    <div class="prio" id="prio"></div>
+    <div class="otros" id="otros"></div>
     <div class="empty" id="empty" hidden></div>
   </main>
 </div>
@@ -267,8 +327,14 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <kbd>2</kbd><span>Nueva idea Coach · YouTube</span>
       <kbd>3</kbd><span>Nueva idea Personal · Instagram</span>
       <kbd>4</kbd><span>Nueva idea Coach · Instagram</span>
+      <kbd>5</kbd><span>Nueva idea Erre Complete · YouTube</span>
+      <kbd>6</kbd><span>Nueva idea Erre Complete · Instagram</span>
+      <kbd>C</kbd><span>Ir a Contenido</span>
+      <kbd>P</kbd><span>Ir a Prioridad</span>
+      <kbd>O</kbd><span>Ir a Otros</span>
       <kbd>/</kbd><span>Buscar</span>
       <kbd>B</kbd><span>Cambiar entre lista y tablero</span>
+      <kbd>↑</kbd><span>En Prioridad: con el foco en ⠿, flechas ↑ ↓ mueven la idea</span>
       <kbd>Ctrl</kbd><span>+ <kbd>S</kbd> guardar ahora (en el editor)</span>
       <kbd>Esc</kbd><span>Cerrar editor o ventana</span>
       <kbd>?</kbd><span>Ver esta ayuda</span>
@@ -281,7 +347,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 <script>
 const ESTADOS = [["idea","Idea","#8795a3"],["desarrollo","Desarrollando","#d4a017"],["listo","Listo para grabar","#2f8f5b"],["grabado","Grabado","#3b73d6"],["publicado","Publicado","#0b6e6e"]];
 const FORMATOS = { youtube: ["Video largo","Short"], instagram: ["Reel","Carrusel","Historia","Post"] };
-const CANALES = { personal: "Personal", coach: "Coach" };
+const CANALES = { personal: "Personal", coach: "Coach", erre: "Erre Complete", otro: "Otros" };
 const PLATS = { youtube: "YouTube", instagram: "Instagram" };
 
 const $ = (id) => document.getElementById(id);
@@ -309,13 +375,15 @@ let offline = false;
 const filt = { canal: "", plat: "", estado: "", q: "" };
 const quick = { canal: ls("bi_canal") || "personal", plat: ls("bi_plat") || "youtube" };
 let view = ls("bi_view") === "board" ? "board" : "list";
+let tab = ["contenido", "prioridad", "otros"].includes(ls("bi_tab")) ? ls("bi_tab") : "contenido";
+let dragging = false;
 
 /* ---------- Guardado (Supabase) ---------- */
 const SUPABASE_URL = "https://qcsadpxtpbcwvtmbobba.supabase.co";
 // Clave pública (anon): es segura en el navegador porque la tabla está protegida por reglas de acceso por usuario.
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjc2FkcHh0cGJjd3Z0bWJvYmJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NTEyMTgsImV4cCI6MjExMTIyNzIxOH0.l4a4IT-9YbFQOF_9LmJ1n4PS04pxlAxWc3M6jzOPdrA";
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
-const COLS = ["idea","canal","plataforma","formato","estado","fecha","gancho","guion","titulos","miniatura","concepto","caption","referencia","notas"];
+const COLS = ["idea","canal","plataforma","formato","estado","fecha","gancho","guion","titulos","miniatura","concepto","caption","referencia","notas","tipo","prioridad","orden","hecho"];
 let channel = null;
 
 function fromRow(r) {
@@ -326,6 +394,9 @@ function fromRow(r) {
     if (!(k in r)) continue;
     let v = r[k];
     if (k === "titulos") v = Array.isArray(v) ? v : [];
+    else if (k === "prioridad" || k === "hecho") v = !!v;
+    else if (k === "orden") v = Number(v) || 0;
+    else if (k === "tipo") v = v || "contenido";
     else if (v == null) v = "";
     o[k] = v;
   }
@@ -456,10 +527,15 @@ function stopApp() {
   renderAll();
 }
 function applyShortcutParam() {
-  const v = new URLSearchParams(location.search).get("nuevo");
-  if (!v) return;
-  const [c, pl] = v.split("-");
-  if (CANALES[c] && PLATS[pl]) { setQuick(c, pl); $("quickText").focus(); }
+  const params = new URLSearchParams(location.search);
+  const v = params.get("nuevo");
+  if (v === "otro") { setTab("otros"); $("quickText").focus(); }
+  else if (v) {
+    const [c, pl] = v.split("-");
+    if (CANALES[c] && c !== "otro") { setQuick(c, PLATS[pl] ? pl : quick.plat); if (tab === "otros") setTab("contenido"); $("quickText").focus(); }
+  }
+  const ver = params.get("ver");
+  if (["contenido", "prioridad", "otros"].includes(ver)) setTab(ver);
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
 }
 async function boot() {
@@ -477,7 +553,17 @@ const estadoInfo = (k) => ESTADOS.find((e) => e[0] === k) || ESTADOS[0];
 const words = (s) => (s || "").trim() ? (s || "").trim().split(/\s+/).length : 0;
 function newIdea(text, canal, plat) {
   const now = Date.now();
-  return { idea: text, canal, plataforma: plat, formato: FORMATOS[plat][0], estado: "idea", fecha: "", gancho: "", guion: "", titulos: [], miniatura: "", concepto: "", caption: "", referencia: "", notas: "", createdAt: now, updatedAt: now };
+  return { idea: text, canal, plataforma: plat, formato: FORMATOS[plat][0], estado: "idea", fecha: "", gancho: "", guion: "", titulos: [], miniatura: "", concepto: "", caption: "", referencia: "", notas: "", tipo: "contenido", prioridad: false, orden: 0, hecho: false, createdAt: now, updatedAt: now };
+}
+function newOtro(text) {
+  const now = Date.now();
+  return { idea: text, canal: "otro", plataforma: "ninguna", formato: "", estado: "idea", fecha: "", gancho: "", guion: "", titulos: [], miniatura: "", concepto: "", caption: "", referencia: "", notas: "", tipo: "otro", prioridad: false, orden: 0, hecho: false, createdAt: now, updatedAt: now };
+}
+const isOtro = (i) => i.tipo === "otro";
+function nextOrden() { return Math.max(0, ...ideas.filter((x) => !isOtro(x) && x.prioridad).map((x) => x.orden || 0)) + 1; }
+function matchesOtro(i) {
+  if (!filt.q) return true;
+  return [i.idea, i.notas].join(" ").toLowerCase().includes(filt.q.toLowerCase());
 }
 function matches(i) {
   if (filt.canal && i.canal !== filt.canal) return false;
@@ -491,7 +577,106 @@ function matches(i) {
 }
 
 /* ---------- Render de lista y tablero ---------- */
-function card(i) {
+/* Cambios rápidos desde las listas (estrella, casilla, orden) */
+async function patchIdea(id, fields, okMsg) {
+  const i = ideas.find((x) => x.id === id);
+  if (!i || !store) return;
+  const before = {};
+  for (const k of Object.keys(fields)) before[k] = i[k];
+  Object.assign(i, fields);
+  renderAll();
+  try { await store.update(id, fields); if (okMsg) toast(okMsg); }
+  catch (e) { Object.assign(i, before); renderAll(); toast("No se pudo guardar. Revisa tu conexión."); }
+}
+function togglePrio(id) {
+  const i = ideas.find((x) => x.id === id);
+  if (!i) return;
+  const on = !i.prioridad;
+  return patchIdea(id, on ? { prioridad: true, orden: nextOrden() } : { prioridad: false }, on ? "Añadida a Prioridad" : "Quitada de Prioridad");
+}
+let orderChain = Promise.resolve();
+function reorderTo(id, prevId) {
+  const item = ideas.find((x) => x.id === id);
+  if (!item) return Promise.resolve();
+  const all = ideas.filter((x) => !isOtro(x) && x.prioridad && x.id !== id).sort((a, b) => (a.orden || 0) - (b.orden || 0));
+  const idx = prevId ? all.findIndex((x) => x.id === prevId) + 1 : 0;
+  const a = idx > 0 ? all[idx - 1].orden : null, b = idx < all.length ? all[idx].orden : null;
+  const patches = [];
+  if (a != null && b != null && Math.abs(b - a) < 1e-6) {
+    all.splice(idx, 0, item);
+    all.forEach((x, k) => { if (x.orden !== k + 1) patches.push([x, k + 1]); });
+  } else {
+    const o = a != null && b != null ? (a + b) / 2 : a != null ? a + 1 : b != null ? b - 1 : 1;
+    patches.push([item, o]);
+  }
+  patches.forEach(([x, o]) => { x.orden = o; });
+  renderAll();
+  if (!store) return Promise.resolve();
+  orderChain = orderChain.then(async () => {
+    for (const [x, o] of patches) {
+      try { await store.update(x.id, { orden: o }); } catch (e) { toast("No se pudo guardar el orden."); break; }
+    }
+  });
+  return orderChain;
+}
+function moveVisible(id, dir) {
+  const box = $("prio");
+  const wrap = [...box.children].find((w) => w.dataset.id === id);
+  if (!wrap) return;
+  let prevId;
+  if (dir < 0) { const p = wrap.previousElementSibling; if (!p) return; prevId = p.previousElementSibling ? p.previousElementSibling.dataset.id : null; }
+  else { const n = wrap.nextElementSibling; if (!n) return; prevId = n.dataset.id; }
+  const done = reorderTo(id, prevId);
+  const again = [...box.children].find((w) => w.dataset.id === id);
+  if (again) again.querySelector(".grip").focus();
+  return done;
+}
+
+/* Deslizar tarjetas con el dedo: derecha añade a Prioridad, izquierda la quita */
+let swipedAt = 0;
+function swipeWrap(el, id, o) {
+  const bg = h("div", { class: "swipe-bg", "aria-hidden": "true" }, h("span", { class: "sl" }, o.right ? o.right.label : ""), h("span", { class: "sr" }, o.left ? o.left.label : ""));
+  const wrap = h("div", { class: "swipe", "data-id": id }, bg, el);
+  let x0 = 0, y0 = 0, dx = 0, pid = null, active = false, locked = false;
+  const reset = () => { active = false; locked = false; el.classList.remove("swiping"); el.style.transform = ""; bg.dataset.dir = ""; };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || e.target.closest("button,input,select,textarea,a")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; pid = e.pointerId; active = true; locked = false;
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!active || e.pointerId !== pid) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!locked) {
+      if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.5) { locked = true; try { el.setPointerCapture(pid); } catch (er) {} el.classList.add("swiping"); }
+      else { if (Math.abs(my) > 12) active = false; return; }
+    }
+    const allowed = mx > 0 ? !!o.right : !!o.left;
+    dx = allowed ? mx : mx * 0.2;
+    el.style.transform = "translateX(" + dx + "px)";
+    bg.dataset.dir = mx > 0 ? "r" : "l";
+  });
+  el.addEventListener("pointerup", (e) => {
+    if (!active || e.pointerId !== pid) return;
+    const was = locked, d = dx;
+    reset();
+    if (!was) return;
+    swipedAt = Date.now();
+    if (d > 90 && o.right) o.right.fn(); else if (d < -90 && o.left) o.left.fn();
+  });
+  el.addEventListener("pointercancel", reset);
+  return wrap;
+}
+const justSwiped = () => Date.now() - swipedAt < 400;
+function swipeFor(i) {
+  return i.prioridad
+    ? { left: { label: "Quitar de prioridad", fn: () => togglePrio(i.id) } }
+    : { right: { label: "★ A prioridad", fn: () => togglePrio(i.id) } };
+}
+function starButton(i) {
+  return h("button", { type: "button", class: "starbtn", "aria-pressed": String(!!i.prioridad), "aria-label": i.prioridad ? "Quitar de prioridad" : "Marcar como prioridad", title: "Prioridad", onclick: (e) => { e.stopPropagation(); togglePrio(i.id); } }, "★");
+}
+
+function card(i, inBoard) {
   const yt = i.plataforma === "youtube";
   const nT = (i.titulos || []).length;
   const chips = yt
@@ -499,41 +684,145 @@ function card(i) {
     : [ chip("Concepto", !!(i.concepto || "").trim()), chip("Guion", words(i.guion) > 0), chip("Caption", !!(i.caption || "").trim()) ];
   const [, elabel, edot] = estadoInfo(i.estado);
   const pill = h("span", { class: "pill", style: "--dot:" + edot }, elabel);
-  return h("button", { type: "button", class: "card", onclick: () => openEditor(i.id) },
-    h("div", { class: "t" }, i.idea || "Sin título"),
+  const el = h("div", { class: "card", role: "button", tabindex: "0",
+      onclick: () => { if (!justSwiped()) openEditor(i.id); },
+      onkeydown: (e) => { if (e.key === "Enter" && e.target === el) openEditor(i.id); } },
+    h("div", { class: "ct" }, h("div", { class: "t" }, i.idea || "Sin título"), starButton(i)),
     h("div", { class: "meta" },
       h("span", { class: "tag " + i.canal }, CANALES[i.canal] || i.canal),
       h("span", { class: "tag" }, (PLATS[i.plataforma] || "") + " · " + (i.formato || "")),
       i.isExample ? h("span", { class: "example" }, "Ejemplo") : null,
-      view === "board" ? null : pill,
+      inBoard ? null : pill,
       i.fecha ? h("span", { class: "chip" }, fmtDate(i.fecha)) : null),
     h("div", { class: "chips" }, chips));
+  return swipeWrap(el, i.id, swipeFor(i));
+}
+function prow(i, rank) {
+  const [, elabel, edot] = estadoInfo(i.estado);
+  const grip = h("button", { type: "button", class: "grip", "aria-label": "Reordenar: arrastra, o usa las flechas arriba y abajo", title: "Arrastrar para reordenar" }, "⠿");
+  grip.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") { e.preventDefault(); moveVisible(i.id, -1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); moveVisible(i.id, 1); }
+  });
+  const open = () => { if (!justSwiped()) openEditor(i.id); };
+  const el = h("div", { class: "card prow" },
+    grip,
+    h("span", { class: "rank", onclick: open }, String(rank)),
+    h("div", { class: "pbody", onclick: open },
+      h("div", { class: "t" }, i.idea || "Sin título"),
+      h("div", { class: "meta" },
+        h("span", { class: "tag " + i.canal }, CANALES[i.canal] || i.canal),
+        h("span", { class: "tag" }, (PLATS[i.plataforma] || "") + " · " + (i.formato || "")),
+        h("span", { class: "pill", style: "--dot:" + edot }, elabel),
+        i.fecha ? h("span", { class: "chip" }, fmtDate(i.fecha)) : null)),
+    starButton(i));
+  return swipeWrap(el, i.id, { left: { label: "Quitar de prioridad", fn: () => togglePrio(i.id) } });
+}
+function otroCard(i) {
+  const chk = h("input", { type: "checkbox", "aria-label": "Marcar como hecha", onclick: (e) => e.stopPropagation(), onchange: (e) => patchIdea(i.id, { hecho: e.target.checked }) });
+  chk.checked = !!i.hecho;
+  const snip = (i.notas || "").trim();
+  return h("div", { class: "card ocard" + (i.hecho ? " done" : ""), role: "button", tabindex: "0", onclick: () => openEditor(i.id),
+      onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) openEditor(i.id); } },
+    chk,
+    h("div", { class: "ob" }, h("div", { class: "t" }, i.idea || "Sin título"), snip ? h("div", { class: "snip" }, snip) : null));
+}
+/* Arrastrar para reordenar la lista de prioridad (ratón y dedo) */
+function enableDrag(box) {
+  box.addEventListener("pointerdown", (e) => {
+    const grip = e.target.closest(".grip");
+    if (!grip || e.button > 0) return;
+    const wrap = grip.closest(".swipe");
+    if (!wrap) return;
+    e.preventDefault();
+    dragging = true;
+    const pid = e.pointerId;
+    const grab = e.clientY - wrap.getBoundingClientRect().top;
+    wrap.classList.add("dragging");
+    const move = (ev) => {
+      if (ev.pointerId !== pid) return;
+      wrap.style.transform = "none";
+      const nat = wrap.getBoundingClientRect().top;
+      const dy = ev.clientY - grab - nat;
+      wrap.style.transform = "translateY(" + dy + "px)";
+      const mid = nat + dy + wrap.offsetHeight / 2;
+      const prev = wrap.previousElementSibling, next = wrap.nextElementSibling;
+      if (prev) { const r = prev.getBoundingClientRect(); if (mid < r.top + r.height / 2) box.insertBefore(wrap, prev); }
+      if (next) { const r = next.getBoundingClientRect(); if (mid > r.top + r.height / 2) box.insertBefore(wrap, next.nextElementSibling); }
+      if (ev.clientY < 90) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== pid) return;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+      wrap.style.transform = "";
+      wrap.classList.remove("dragging");
+      dragging = false;
+      const prev = wrap.previousElementSibling;
+      reorderTo(wrap.dataset.id, prev ? prev.dataset.id : null);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
+  });
 }
 function chip(label, ok) { return h("span", { class: "chip" + (ok ? " ok" : "") }, (ok ? "✓ " : "· ") + label); }
 function fmtDate(s) { const [y, m, d] = s.split("-"); const ms = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"]; return d + " " + ms[+m - 1]; }
 
+function applyTabUI() {
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  const otros = tab === "otros";
+  $("qCanal").hidden = otros; $("qPlat").hidden = otros;
+  $("fCanal").hidden = otros; $("fPlat").hidden = otros; $("fEstado").hidden = otros;
+  $("vToggle").hidden = tab !== "contenido";
+  $("quickText").placeholder = otros ? "Anota una idea suelta, nota o pendiente…" : tab === "prioridad" ? "Nueva idea prioritaria…" : "Escribe o dicta una idea…";
+}
+function setTab(t) { tab = t; ls("bi_tab", t); renderAll(); }
+
 function renderAll() {
-  const shown = ideas.filter(matches);
-  const n = ideas.length;
-  const ob = outboxGet().length;
-  $("sub").textContent = (n === 0 ? "Aún sin ideas" : shown.length === n ? n + (n === 1 ? " idea" : " ideas") : shown.length + " de " + n + " ideas") + (ob ? " · " + ob + " por subir" : "");
+  if (dragging) return;
+  applyTabUI();
+  const cont = ideas.filter((i) => !isOtro(i));
+  const otros = ideas.filter(isOtro);
+  const prio = cont.filter((i) => i.prioridad).sort((a, b) => (a.orden || 0) - (b.orden || 0));
+  $("nContenido").textContent = cont.length; $("nPrioridad").textContent = prio.length; $("nOtros").textContent = otros.length;
   if (store) cacheSave();
-  const list = $("list"), board = $("board"), empty = $("empty");
-  list.replaceChildren(); board.replaceChildren();
-  document.body.classList.toggle("is-board", view === "board");
+  const list = $("list"), board = $("board"), pr = $("prio"), ot = $("otros"), empty = $("empty");
+  [list, board, pr, ot].forEach((e) => e.replaceChildren());
+  list.hidden = board.hidden = tab !== "contenido";
+  pr.hidden = tab !== "prioridad";
+  ot.hidden = tab !== "otros";
+  document.body.classList.toggle("is-board", view === "board" && tab === "contenido");
   $("vList").setAttribute("aria-pressed", String(view === "list"));
   $("vBoard").setAttribute("aria-pressed", String(view === "board"));
+
+  let shown, total, noun, emptyMsg;
+  if (tab === "contenido") {
+    shown = cont.filter(matches); total = cont.length; noun = ["idea", "ideas"];
+    emptyMsg = "Escribe tu primera idea arriba. Después la desarrollas con guion, títulos y miniatura.";
+    shown.forEach((i) => list.append(card(i, false)));
+    ESTADOS.forEach(([k, label, dot]) => {
+      const items = shown.filter((i) => i.estado === k);
+      board.append(h("div", { class: "col" },
+        h("h3", {}, h("span", { class: "pill", style: "--dot:" + dot, "aria-hidden": "true" }), label, h("span", {}, items.length)),
+        items.map((i) => card(i, true))));
+    });
+  } else if (tab === "prioridad") {
+    shown = prio.filter(matches); total = prio.length; noun = ["prioridad", "prioridades"];
+    emptyMsg = "Tu lista de prioridad está vacía. Toca la estrella ★ de una idea, o desliza una idea hacia la derecha, para ponerla aquí. Luego arrástrala con ⠿ para ordenarla.";
+    shown.forEach((i, k) => pr.append(prow(i, k + 1)));
+  } else {
+    shown = otros.filter(matchesOtro).sort((a, b) => (a.hecho ? 1 : 0) - (b.hecho ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0)); total = otros.length; noun = ["nota", "notas"];
+    emptyMsg = "Aquí van las ideas y notas que no son de contenido. Escribe arriba para añadir la primera.";
+    shown.forEach((i) => ot.append(otroCard(i)));
+  }
+  const n = total, ob = outboxGet().length;
+  $("sub").textContent = (n === 0 ? "Aún sin " + noun[1] : shown.length === n ? n + " " + (n === 1 ? noun[0] : noun[1]) : shown.length + " de " + n + " " + noun[1]) + (ob ? " · " + ob + " por subir" : "");
   if (shown.length === 0) {
     empty.hidden = false;
-    empty.textContent = n === 0 ? "Escribe tu primera idea arriba. Después la desarrollas con guion, títulos y miniatura." : "Ninguna idea coincide con los filtros.";
+    empty.textContent = n === 0 ? emptyMsg : "Nada coincide con los filtros.";
   } else empty.hidden = true;
-  shown.forEach((i) => list.append(card(i)));
-  ESTADOS.forEach(([k, label, dot]) => {
-    const items = shown.filter((i) => i.estado === k);
-    board.append(h("div", { class: "col" },
-      h("h3", {}, h("span", { class: "pill", style: "--dot:" + dot, "aria-hidden": "true" }), label, h("span", {}, items.length)),
-      items.map(card)));
-  });
 }
 
 /* ---------- Captura rápida ---------- */
@@ -563,9 +852,14 @@ async function saveQuick() {
   const input = $("quickText");
   const text = input.value.trim();
   if (!text) { input.focus(); return; }
-  const data = newIdea(text, quick.canal, quick.plat);
+  let data, label;
+  if (tab === "otros") { data = newOtro(text); label = "Otros"; }
+  else {
+    data = newIdea(text, quick.canal, quick.plat);
+    if (tab === "prioridad") { data.prioridad = true; data.orden = nextOrden(); }
+    label = CANALES[quick.canal] + " · " + PLATS[quick.plat] + (tab === "prioridad" ? " (prioridad)" : "");
+  }
   input.value = "";
-  const label = CANALES[quick.canal] + " · " + PLATS[quick.plat];
   try {
     if (!store) throw new Error("sin sesion");
     await store.create(data);
@@ -706,6 +1000,35 @@ function titlesSection() {
     h("div", { class: "field" }, h("div", { class: "lab" }, "Marca con la estrella el que más te convence", h("span", { class: "hint" }, "ideal: hasta 70 caracteres")), box));
 }
 
+function checkField(key, label) {
+  const i = current();
+  const el = h("input", { type: "checkbox", id: "f_" + key });
+  el.checked = !!i[key];
+  el.addEventListener("change", () => queuePatch({ [key]: el.checked }));
+  ed.fields[key] = { el, bool: true };
+  return h("label", { class: "checkrow", for: "f_" + key }, el, label);
+}
+function prioField() {
+  const i = current();
+  const el = h("input", { type: "checkbox", id: "f_prioridad" });
+  el.checked = !!i.prioridad;
+  el.addEventListener("change", () => { const p = { prioridad: el.checked }; if (el.checked) p.orden = nextOrden(); queuePatch(p); });
+  ed.fields.prioridad = { el, bool: true };
+  return h("label", { class: "checkrow", for: "f_prioridad" }, el, "★ En la lista de prioridad");
+}
+function deleteButton() {
+  const del = h("button", { type: "button", class: "btn danger", style: "align-self:flex-start" }, "Eliminar");
+  let armed = false, t;
+  del.addEventListener("click", async () => {
+    if (!armed) { armed = true; del.textContent = "Confirmar: eliminar para siempre"; t = setTimeout(() => { armed = false; del.textContent = "Eliminar"; }, 4000); return; }
+    clearTimeout(t);
+    const id = ed.id;
+    pending = {}; clearTimeout(saveTimer);
+    closeEditor(true);
+    try { await chain; await store.remove(id); toast("Eliminada"); } catch (e) { toast("No se pudo eliminar."); }
+  });
+  return del;
+}
 function buildEditor() {
   const i = current();
   const body = $("edBody");
@@ -720,9 +1043,18 @@ function buildEditor() {
   ed.fields.idea = { el: title };
   body.append(title);
 
+  if (i.tipo === "otro") {
+    title.placeholder = "Título de la nota";
+    body.append(h("section", { class: "section" },
+      textField("notas", "Nota", { cls: "big", ph: "Escribe la idea o la nota…" }),
+      checkField("hecho", "Marcar como hecha")));
+    body.append(deleteButton());
+    return;
+  }
+
   const fmtOpts = FORMATOS[i.plataforma].map((f) => [f, f]);
   body.append(h("div", { class: "metagrid" },
-    selectField("canal", "Canal", [["personal", "Personal"], ["coach", "Coach"]]),
+    selectField("canal", "Canal", [["personal", "Personal"], ["coach", "Coach"], ["erre", "Erre Complete"]]),
     selectField("plataforma", "Plataforma", [["youtube", "YouTube"], ["instagram", "Instagram"]], (v) => {
       const cur = current();
       const patch = {};
@@ -733,6 +1065,7 @@ function buildEditor() {
     selectField("formato", "Formato", fmtOpts),
     selectField("estado", "Estado", ESTADOS.map(([k, l]) => [k, l])),
     dateField()));
+  body.append(prioField());
 
   if (yt) {
     body.append(titlesSection());
@@ -753,17 +1086,7 @@ function buildEditor() {
     textField("referencia", "Referencias e inspiración", { cls: "", rows: 3, ph: "Links de videos o cuentas que te inspiran" }),
     textField("notas", "Notas", { cls: "mid", ph: "Cualquier otra cosa" })));
 
-  const del = h("button", { type: "button", class: "btn danger", style: "align-self:flex-start" }, "Eliminar idea");
-  let armed = false, t;
-  del.addEventListener("click", async () => {
-    if (!armed) { armed = true; del.textContent = "Confirmar: eliminar para siempre"; t = setTimeout(() => { armed = false; del.textContent = "Eliminar idea"; }, 4000); return; }
-    clearTimeout(t);
-    const id = ed.id;
-    pending = {}; clearTimeout(saveTimer);
-    closeEditor(true);
-    try { await chain; await store.remove(id); toast("Idea eliminada"); } catch (e) { toast("No se pudo eliminar."); }
-  });
-  body.append(del);
+  body.append(deleteButton());
 }
 
 function openEditor(id) {
@@ -793,6 +1116,7 @@ function syncEditor() {
   if (!i) { closeEditor(true); return; }
   for (const [key, f] of Object.entries(ed.fields)) {
     if (key in pending || document.activeElement === f.el) continue;
+    if (f.bool) { if (f.el.checked !== !!i[key]) f.el.checked = !!i[key]; continue; }
     const v = i[key] || "";
     if (f.el.value !== v) { f.el.value = v; f.upd && f.upd(); }
   }
@@ -806,7 +1130,7 @@ const closeHelp = () => helpEl.classList.remove("open");
 $("helpBtn").onclick = openHelp;
 $("helpClose").onclick = closeHelp;
 helpEl.addEventListener("click", (e) => { if (e.target === helpEl) closeHelp(); });
-const COMBOS = { "1": ["personal", "youtube"], "2": ["coach", "youtube"], "3": ["personal", "instagram"], "4": ["coach", "instagram"] };
+const COMBOS = { "1": ["personal", "youtube"], "2": ["coach", "youtube"], "3": ["personal", "instagram"], "4": ["coach", "instagram"], "5": ["erre", "youtube"], "6": ["erre", "instagram"] };
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { if (ed) { e.preventDefault(); flush(); toast("Guardado"); } return; }
   const tag = (e.target.tagName || "").toLowerCase();
@@ -823,12 +1147,17 @@ document.addEventListener("keydown", (e) => {
   else if (k === "/") { e.preventDefault(); $("q").focus(); }
   else if (k === "b") { view = view === "board" ? "list" : "board"; ls("bi_view", view); renderAll(); }
   else if (k === "?") { openHelp(); }
-  else if (COMBOS[k]) { e.preventDefault(); setQuick(...COMBOS[k]); $("quickText").focus(); }
+  else if (k === "c") setTab("contenido");
+  else if (k === "p") setTab("prioridad");
+  else if (k === "o") setTab("otros");
+  else if (COMBOS[k]) { e.preventDefault(); setQuick(...COMBOS[k]); if (tab === "otros") setTab("contenido"); $("quickText").focus(); }
 });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
+document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
+enableDrag($("prio"));
 renderAll();
 boot();
 </script>
