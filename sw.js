@@ -1,5 +1,5 @@
 // Guarda la app en el dispositivo para que abra al instante y sin internet.
-const CACHE = "banco-ideas-v3";
+const CACHE = "banco-ideas-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -592,10 +592,11 @@ function matchesOtro(i) {
   if (!filt.q) return true;
   return [i.idea, i.notas].join(" ").toLowerCase().includes(filt.q.toLowerCase());
 }
-function matches(i) {
+function matches(i, all) {
   if (filt.canal && i.canal !== filt.canal) return false;
   if (filt.plat && i.plataforma !== filt.plat) return false;
-  if (filt.estado && i.estado !== filt.estado) return false;
+  if (filt.estado === "") { if (!all && i.estado === "publicado") return false; }
+  else if (filt.estado !== "todos" && i.estado !== filt.estado) return false;
   if (filt.q) {
     const hay = [i.idea, i.guion, i.gancho, i.notas, i.concepto, i.caption, i.miniatura, (i.titulos || []).map((t) => t.t).join(" ")].join(" ").toLowerCase();
     if (!hay.includes(filt.q.toLowerCase())) return false;
@@ -889,8 +890,11 @@ function renderAll() {
   const cont = live.filter((i) => !isOtro(i));
   const otros = live.filter(isOtro);
   const arch = ideas.filter((i) => i.archivada);
+  $("fEstado").querySelector("option[value=publicado]").textContent = "✓ Publicadas (" + cont.filter((i) => i.estado === "publicado").length + ")";
+  const nPub = cont.filter((i) => i.estado === "publicado").length;
+  const contAct = cont.filter((i) => i.estado !== "publicado");
   const prio = cont.filter((i) => i.prioridad).sort((a, b) => (a.orden || 0) - (b.orden || 0));
-  $("nContenido").textContent = cont.length; $("nPrioridad").textContent = prio.length; $("nOtros").textContent = otros.length; $("nArchivo").textContent = arch.length;
+  $("nContenido").textContent = contAct.length; $("nPrioridad").textContent = prio.filter((i) => i.estado !== "publicado").length; $("nOtros").textContent = otros.length; $("nArchivo").textContent = arch.length;
   if (store) cacheSave();
   const list = $("list"), board = $("board"), pr = $("prio"), ot = $("otros"), ar = $("archivo"), empty = $("empty");
   [list, board, pr, ot, ar].forEach((e) => e.replaceChildren());
@@ -904,7 +908,7 @@ function renderAll() {
 
   let shown, total, noun, emptyMsg;
   if (tab === "contenido") {
-    shown = cont.filter(matches); total = cont.length; noun = ["idea", "ideas"];
+    shown = cont.filter((i) => matches(i)); total = filt.estado === "" ? contAct.length : cont.length; noun = ["idea", "ideas"];
     emptyMsg = "Escribe tu primera idea arriba. Después la desarrollas con guion, títulos y miniatura.";
     shown.forEach((i) => list.append(card(i, false)));
     ESTADOS.forEach(([k, label, dot]) => {
@@ -914,11 +918,11 @@ function renderAll() {
         items.map((i) => card(i, true))));
     });
   } else if (tab === "prioridad") {
-    shown = prio.filter(matches); total = prio.length; noun = ["prioridad", "prioridades"];
+    shown = prio.filter((i) => matches(i)); total = prio.filter((i) => i.estado !== "publicado").length; noun = ["prioridad", "prioridades"];
     emptyMsg = "Tu lista de prioridad está vacía. Arrastra una idea desde Contenido hasta la pestaña ★ Prioridad (o usa ⋯ o la estrella ★). Luego arrástrala con ⠿ para ordenarla.";
     shown.forEach((i, k) => pr.append(prow(i, k + 1)));
   } else if (tab === "archivo") {
-    shown = arch.filter((i) => (isOtro(i) ? matchesOtro(i) : matches(i))).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); total = arch.length; noun = ["idea archivada", "ideas archivadas"];
+    shown = arch.filter((i) => (isOtro(i) ? matchesOtro(i) : matches(i, true))).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); total = arch.length; noun = ["idea archivada", "ideas archivadas"];
     emptyMsg = "Aquí se guardan las ideas que archives para después. Usa ⋯ en una idea, o arrástrala sobre la pestaña Archivo.";
     shown.forEach((i) => ar.append(otroCard(i, true)));
   } else {
@@ -950,8 +954,9 @@ const paintFP = bindSeg("fPlat", () => filt.plat, (v) => (filt.plat = v), render
 $("q").addEventListener("input", (e) => { filt.q = e.target.value.trim(); renderAll(); });
 {
   const sel = $("fEstado");
-  sel.append(h("option", { value: "" }, "Todos los estados"));
-  ESTADOS.forEach(([k, l]) => sel.append(h("option", { value: k }, l)));
+  sel.append(h("option", { value: "" }, "Pendientes (sin publicadas)"));
+  ESTADOS.forEach(([k, l]) => sel.append(h("option", { value: k }, k === "publicado" ? "✓ Publicadas" : l)));
+  sel.append(h("option", { value: "todos" }, "Todas, incluidas publicadas"));
   sel.addEventListener("change", () => { filt.estado = sel.value; renderAll(); });
 }
 $("fClear").onclick = () => { filt.canal = ""; filt.plat = ""; filt.estado = ""; $("fEstado").value = ""; paintFC(); paintFP(); renderAll(); };
@@ -1180,7 +1185,9 @@ function buildEditor() {
       const y = body.scrollTop; buildEditor();
     }),
     selectField("formato", "Formato", fmtOpts),
-    selectField("estado", "Estado", ESTADOS.map(([k, l]) => [k, l])),
+    selectField("estado", "Estado", ESTADOS.map(([k, l]) => [k, l]), (v) => {
+      if (v === "publicado") { const pf = ed.fields.prioridad; if (pf && pf.el.checked) { pf.el.checked = false; queuePatch({ prioridad: false }); } toast("Publicada: sale de tus listas. Búscala en el filtro ✓ Publicadas."); }
+    }),
     dateField()));
   body.append(prioField());
 
